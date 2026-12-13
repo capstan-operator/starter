@@ -20,8 +20,8 @@ This is a Kubernetes operator written with [Capstan](https://capstan-operator.gi
 - Add an API version: `capstan make:version v2 Postgres`
 - Write manifests: `capstan build --out=deploy` (`--check` fails when `deploy/` is stale)
 - Rewrite stored objects after a new version: `capstan migrate`
-- Run the operator: `capstan run`. List commands: `capstan`.
-- Create the local cluster once: `kind create cluster --config kind.yaml --kubeconfig bin/kubeconfig`
+- Run the operator: `capstan run`. List commands: `capstan --help`.
+- Create the local cluster once: `kind create cluster --name <project> --config kind.yaml --kubeconfig bin/kubeconfig`
 - Develop against a cluster: `KUBECONFIG=bin/kubeconfig capstan dev` installs the CRDs and rebuilds on change. It never creates or deletes a cluster. Flags: `--kubeconfig`, `--context`, `--yes` (skip the question for a non-local cluster), `--metrics-port` (8080), `--health-port` (0, off), `--debug-port` (a free port, used by `capstan explain`), `--webhook-port` (9443; webhooks stay off in dev and the operator logs one warning). Ctrl-C stops the operator.
 - Find out why an object is not ready: run `capstan explain <kind>/<name>` first, before you read logs or code. It prints what the last reconcile read, applied and pruned, how `Ready` was computed, the errors and the next requeue. Use `-n <namespace>`, or `-o json` for the raw trace. Under `capstan dev` it asks the local operator. Otherwise it port-forwards to the leader pod.
 - Use `go run . <command>` when the `capstan` CLI is not installed.
