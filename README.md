@@ -9,7 +9,7 @@ capstan new my-operator
 cd my-operator
 go test ./...
 
-capstan make:resource Database --group=db.acme.io
+capstan make:resource Greeting --group=hello.example.com --short=greet --version=v1alpha1 --field=greet
 go test ./...
 capstan build --out=deploy
 capstan run
@@ -22,7 +22,7 @@ kind create cluster --name my-operator --config kind.yaml --kubeconfig bin/kubec
 KUBECONFIG=bin/kubeconfig capstan dev
 ```
 
-`make:resource` writes the API type, a reconciler, a factory and two tests. Fill in `Reconcile` in `controllers/database`, run the tests, then try it on a cluster.
+`make:resource` writes the API type, a reconciler, a factory and two tests. The reconciler copies `spec.greet` into `status.message`. Change `Reconcile` in `controllers/greeting`, run the tests, then try it on a cluster.
 
 ## Commands
 
@@ -31,7 +31,7 @@ KUBECONFIG=bin/kubeconfig capstan dev
 | `run` | Runs the operator. This is the entry point in the image. |
 | `install` | Applies the CRDs to the current cluster. Flag: `--print`. |
 | `build` | Writes the CRDs, RBAC and webhook configurations to `deploy/`. Flags: `--out`, `--check`, `--service`, `--namespace`, `--watch-namespace`. |
-| `make:resource NAME` | Writes a resource, its reconciler, a factory and tests. Flags: `--group`, `--short`. |
+| `make:resource NAME` | Writes a resource, its reconciler, a factory and tests. Flags: `--group`, `--version`, `--short`, `--field`. |
 | `about` | Prints the name, the group and the controllers. |
 
 ## Layout
