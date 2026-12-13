@@ -18,7 +18,7 @@ capstan run
 To run against a local cluster with rebuilds on save:
 
 ```bash
-kind create cluster --config kind.yaml --kubeconfig bin/kubeconfig
+kind create cluster --name my-operator --config kind.yaml --kubeconfig bin/kubeconfig
 KUBECONFIG=bin/kubeconfig capstan dev
 ```
 
