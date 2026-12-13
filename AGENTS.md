@@ -1,0 +1,50 @@
+# Go Operator Application
+
+This is a Kubernetes operator written with [Capstan](https://capstan-operator.github.io/) (`github.com/capstan-operator/capstan`).
+
+## Project Layout
+
+- `bootstrap/app.go`: `bootstrap.Options()`, the whole operator as data: name, group, services, controllers, commands, schedule.
+- `api/<version>/`: resource types, `Rules()`, `groupversion.go`, conversions. Written by `make:resource`, `make:settings` and `make:version`.
+- `controllers/controllers.go`: the list of controllers and webhooks. `controllers/<kind>/`: the reconcile, its webhooks and the objects it builds.
+- `services/`: `Services`, built in `services.New` and read with `services.From(ctx)`.
+- `commands/`: console commands (`commands.All`) and the schedule.
+- `tests/`: `tests.New(t)`, `tests/factory/` and `tests/feature/`.
+- `deploy/`: CRDs, RBAC and webhook configurations written by `capstan build`. Never edit by hand.
+
+## Commands
+
+- Run tests: `go test ./...`
+- Add a resource: `capstan make:resource Postgres --group=db.acme.io --short=pg`
+- Add settings an admin edits live: `capstan make:settings PostgresSettings`
+- Add an API version: `capstan make:version v2 Postgres`
+- Write manifests: `capstan build --out=deploy` (`--check` fails when `deploy/` is stale)
+- Rewrite stored objects after a new version: `capstan migrate`
+- Run the operator: `capstan run`. List commands: `capstan`.
+- Create the local cluster once: `kind create cluster --config kind.yaml --kubeconfig bin/kubeconfig`
+- Develop against a cluster: `KUBECONFIG=bin/kubeconfig capstan dev` installs the CRDs and rebuilds on change. It never creates or deletes a cluster. Flags: `--kubeconfig`, `--context`, `--yes` (skip the question for a non-local cluster), `--metrics-port` (8080), `--health-port` (0, off), `--debug-port` (a free port, used by `capstan explain`), `--webhook-port` (9443; webhooks stay off in dev and the operator logs one warning). Ctrl-C stops the operator.
+- Find out why an object is not ready: run `capstan explain <kind>/<name>` first, before you read logs or code. It prints what the last reconcile read, applied and pruned, how `Ready` was computed, the errors and the next requeue. Use `-n <namespace>`, or `-o json` for the raw trace. Under `capstan dev` it asks the local operator. Otherwise it port-forwards to the leader pod.
+- Use `go run . <command>` when the `capstan` CLI is not installed.
+- Vet Go: `go vet ./...`
+- Format Go: `gofmt -w .`
+
+## Conventions
+
+- An object that is not ready: run `capstan explain <kind>/<name>` before you change code.
+- Check the installed framework docs first. Never guess operator APIs from kubebuilder or controller-runtime. Use the `writing-operators` skill to find the docs for the installed version.
+- A handler is a plain function. The kind comes from its signature: `func Reconcile(r *operator.Request, pg *v1.Postgres) *operator.Result`.
+- Reads come from the informer cache. Writes leave only through the returned `*operator.Result`. Never call the client to write.
+- Field rules and CEL live in `Rules()` with `schema.For`. No `+kubebuilder:` markers. Doc comments on fields become CRD descriptions.
+- Do not edit generated files in `deploy/`. Run `capstan build` instead.
+- Check sibling files before adding code and match their patterns. Keep one folder per kind under `controllers/`.
+- Write direct, idiomatic Go with clear domain names. No comments that narrate what the code does.
+- Test behavior, not the framework. Test reconciles with `operatortest.Reconcile` and the journey with `tests.New(t)`.
+
+## Skills
+
+Load the relevant skill under `.agents/skills/` when working on these areas:
+
+- `writing-operators`: Finding the installed framework docs, resources, `Rules()`, reconcile, `Result`, services and settings.
+- `testing-operators`: `operatortest`, factories, reconcile tests, cluster tests and fluent assertions.
+- `webhooks-and-versions`: `Validate` and `Mutate` webhooks, webhooks on built-in kinds, `make:version`, conversion and `migrate`.
+- `upgrading-go-operator`: Upgrading the `github.com/capstan-operator/capstan` module and applying its upgrade notes.
