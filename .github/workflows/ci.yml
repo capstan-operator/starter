@@ -23,8 +23,8 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Require the released framework
-        run: go get github.com/capstan-operator/capstan@latest && go mod tidy
+      - name: Check go.mod is tidy
+        run: go mod tidy -diff
 
       - name: Format
         run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
