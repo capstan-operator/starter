@@ -184,4 +184,4 @@ s.Call("scan-usage", usage.Scan).Cron("*/5 * * * *").WithoutOverlapping()
 - A step that can fail: a plain loop. Return `operator.Fail(err)` at the first error, or gather the errors and, when there are any, return `operator.Fail(errors.Join(errs...))`. See `reconciling.md`, "Steps that can fail".
 - A remote or paged source: an `iter.Seq2[T, error]`, read with `range`.
 - `github.com/mpyw/collect`: only when `go.mod` already requires it, and only for one-call filters and splits (`WhereInstanceOf`, `Partition`, `FilterMap`). Never add it as a dependency. No long chains.
-- After a change run `capstan fmt`, `capstan test` and `capstan build --out=deploy --check`. `capstan fmt` runs `go fix` and `golangci-lint` with the `.golangci.yml` of the project. CI runs the same checks, so fix every finding.
+- After a change run `capstan fmt`, `capstan test` and `capstan build --out=deploy`. `capstan fmt` runs `go fix` and `golangci-lint` with the `.golangci.yml` of the project. CI runs the same checks, so fix every finding.
