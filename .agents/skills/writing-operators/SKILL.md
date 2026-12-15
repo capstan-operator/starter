@@ -25,9 +25,11 @@ Start with `<framework>/docs/documentation.md` for the table of contents, or ope
 | Console, polling, exec, time, helpers | `console.md`, `polling.md`, `exec.md`, `time.md`, `helpers.md` |
 | Why an object is not ready | `debugging.md` |
 | Testing | `testing.md` |
+| Format and lint | `formatting.md` |
+| Run, deploy, upgrade | `development.md`, `deployment.md`, `upgrading.md` |
+| Generated files | `scaffold/` |
 
 For an exact signature, read the source and tests next to the guide in `<framework>`.
-| Generated files | `stubs/`, `scaffold/` |
 
 ## 2. Generate Before You Write
 
@@ -178,4 +180,4 @@ s.Call("scan-usage", usage.Scan).Cron("*/5 * * * *").WithoutOverlapping()
 - Plain handler functions, early returns, domain names, no speculative layers.
 - Group a kind's files under `controllers/<kind>/`: `reconcile.go` first, then one file per object it builds.
 - Comments only as doc comments on API types and fields. Never narrate code.
-- After a change run `gofmt -w .`, `go vet ./...`, `go test ./...` and `capstan build --out=deploy --check`.
+- After a change run `capstan fmt`, `capstan test` and `capstan build --out=deploy --check`. `capstan fmt` runs `go fix` and `golangci-lint` with the `.golangci.yml` of the project. CI runs the same checks, so fix every finding.

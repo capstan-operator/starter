@@ -50,7 +50,7 @@ func Inject(r *operator.Request, pod *corev1.Pod) {
 
 - Add a field with a default: `schema.Field(&s.Backups, schema.Default(true))`. Existing objects get the default.
 - Rename a field: add the new one, mark the old one with `schema.Deprecated("use spec.volume.size")`, read both in the reconcile, remove the old one in the next version.
-- Run `capstan build --out=deploy`. It compares the schema with `api/<version>/schema.json` and fails when a field is removed, renamed or changes type in the same version.
+- Run `capstan build --out=deploy`. It prints each file it changed. It compares the schema with `api/<version>/schema.json` and fails when a field is removed, renamed or changes type in the same version.
 
 ## 4. Add a Version
 
