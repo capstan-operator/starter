@@ -51,7 +51,7 @@ func (p *Postgres) DeepCopyObject() runtime.Object { return operator.Copy(p) }
 
 type PostgresStatus struct {
     operator.Status
-    Endpoint string `json:"endpoint,omitempty"`
+    Endpoint string `json:"endpoint,omitzero"`
 }
 ```
 
