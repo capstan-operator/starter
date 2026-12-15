@@ -36,7 +36,7 @@ go list -m -f '{{.Version}} {{.Dir}}' github.com/capstan-operator/capstan
 
 Open the installed framework folder from `.agents/skills/writing-operators/scripts/framework-path.sh`. Read `docs/upgrade.md` there when it exists, and the git history or release notes of the checkout. Work through the sections newer than the starting version, oldest first.
 
-When no upgrade notes exist, rely on the compiler, `go vet` and the tests: they show each changed API. Read the framework source and its tests for the new signature before you change a call.
+When no upgrade notes exist, rely on the compiler, `capstan fmt` and the tests: they show each changed API. Read the framework source and its tests for the new signature before you change a call.
 
 ## 4. Apply the Changes
 
@@ -52,6 +52,8 @@ capstan build --out=deploy
 git diff deploy
 ```
 
+`build` prints each file it created, updated or removed, and `deploy is up to date` when nothing changed.
+
 Read the diff. A new CRD field, a new rule or a new permission is expected. A removed field is a breaking change: the guard in `build` fails on it, so fix the cause and do not change `schema.json`.
 
 Apply new CRDs before you roll out the new image: `kubectl apply --server-side -f deploy/crds`.
@@ -59,14 +61,13 @@ Apply new CRDs before you roll out the new image: `kubectl apply --server-side -
 ## 6. Verify
 
 ```sh
-gofmt -w .
-go vet ./...
-go test -count=1 ./...
+capstan fmt
+capstan test ./... -- -count=1
 capstan build --out=deploy --check
 go run . about
 ```
 
-Fix every failure until all of them pass.
+`capstan fmt` runs `go fix` and `golangci-lint` with `.golangci.yml`. Without `golangci-lint` on `PATH`, also run `go vet ./...`. Fix every failure until all of them pass.
 
 ## 7. Summarize
 
@@ -74,4 +75,4 @@ Report:
 - The version upgraded from and to.
 - Each change that applied and the files you updated.
 - Changes in `deploy/` that need a rollout step, such as CRDs to apply first.
-- The results of `go vet`, `go test` and `build --check`.
+- The results of `capstan fmt`, `capstan test` and `build --check`.

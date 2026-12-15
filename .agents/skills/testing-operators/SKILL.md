@@ -106,8 +106,12 @@ Set environment with `tests.New(t, operatortest.Env(map[string]string{"KEY": "va
 ## 6. Running
 
 ```sh
-go test ./...
-go test ./tests/feature -run TestAPostgresCreatesItsSecret
+capstan test
+capstan test ./tests/feature --filter TestAPostgresCreatesItsSecret
+capstan test --coverage --parallel 2
+capstan test ./... -- -race -count=1
 ```
 
-The first cluster test downloads the API server binaries. Set `KUBEBUILDER_ASSETS` to use a folder you already have. Run `go test -count=1` to skip the test cache.
+`capstan test` runs `go test` and prints one line for each package, a table of passed, failed and skipped tests, and the five slowest tests. A failure prints the output of the failing tests only. `--filter` is `go test -run`, `--parallel` is `go test -p`, and everything after `--` goes to `go test`. Package paths come first and default to `./...`.
+
+`capstan test` downloads the API server binaries before the first cluster test. Set `KUBEBUILDER_ASSETS` to use a folder you already have. `go test ./...` also works. Run it with `-count=1` to skip the test cache.

@@ -14,19 +14,19 @@ This is a Kubernetes operator written with [Capstan](https://capstan-operator.gi
 
 ## Commands
 
-- Run tests: `go test ./...`
+- Run tests: `capstan test`. Narrow it with `--filter <regexp>` or a package path, add `--coverage` or `--parallel <n>`, and pass `go test` flags after `--`, such as `capstan test ./... -- -race -count=1`. `go test ./...` still works.
 - Add a resource: `capstan make:resource Postgres --group=db.acme.io --short=pg`
 - Add settings an admin edits live: `capstan make:settings PostgresSettings`
 - Add an API version: `capstan make:version v2 Postgres`
-- Write manifests: `capstan build --out=deploy` (`--check` fails when `deploy/` is stale)
+- Write manifests: `capstan build --out=deploy`. It prints each file it created, updated or removed, or `deploy is up to date`. `--check` writes nothing and fails when `deploy/` is stale.
 - Rewrite stored objects after a new version: `capstan migrate`
 - Run the operator: `capstan run`. List commands: `capstan --help`.
 - Create the local cluster once: `kind create cluster --name <project> --config kind.yaml --kubeconfig bin/kubeconfig`
 - Develop against a cluster: `KUBECONFIG=bin/kubeconfig capstan dev` installs the CRDs and rebuilds on change. It never creates or deletes a cluster. Flags: `--kubeconfig`, `--context`, `--yes` (skip the question for a non-local cluster), `--metrics-port` (8080), `--health-port` (0, off), `--debug-port` (a free port, used by `capstan explain`), `--webhook-port` (9443; webhooks stay off in dev and the operator logs one warning). Ctrl-C stops the operator.
 - Find out why an object is not ready: run `capstan explain <kind>/<name>` first, before you read logs or code. It prints what the last reconcile read, applied and pruned, how `Ready` was computed, the errors and the next requeue. Use `-n <namespace>`, or `-o json` for the raw trace. Under `capstan dev` it asks the local operator. Otherwise it port-forwards to the leader pod.
 - Use `go run . <command>` when the `capstan` CLI is not installed.
-- Vet Go: `go vet ./...`
-- Format Go: `gofmt -w .`
+- Fix and format Go: `capstan fmt`. It runs `go fix ./...`, `golangci-lint run --fix`, `golangci-lint fmt` and `golangci-lint run`, and lists the findings left. It follows `.golangci.yml`, whose default linters include `go vet`. `capstan fmt --check` writes nothing and exits 1 when anything would change. Without `golangci-lint` on `PATH` it runs only `go fix` and `gofmt`: then also run `go vet ./...`.
+- CI runs `go mod tidy -diff`, `gofmt -l`, `go vet ./...`, `go test ./...`, `go fix -diff ./...` and `golangci-lint` v2.16.0. Run `capstan fmt` and `capstan test` before you push.
 
 ## Conventions
 

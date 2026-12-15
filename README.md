@@ -7,10 +7,10 @@ The starter project for [Capstan](https://capstan-operator.github.io/), a Kubern
 ```bash
 capstan new my-operator
 cd my-operator
-go test ./...
+capstan test
 
 capstan make:resource Greeting --group=hello.example.com --short=greet --version=v1alpha1 --field=greet
-go test ./...
+capstan test
 capstan build --out=deploy
 capstan run
 ```
@@ -30,7 +30,9 @@ KUBECONFIG=bin/kubeconfig capstan dev
 |---|---|
 | `run` | Runs the operator. This is the entry point in the image. |
 | `install` | Applies the CRDs to the current cluster. Flag: `--print`. |
-| `build` | Writes the CRDs, RBAC and webhook configurations to `deploy/`. Flags: `--out`, `--check`, `--service`, `--namespace`, `--watch-namespace`. |
+| `build` | Writes the CRDs, RBAC and webhook configurations to `deploy/`. Prints each file it created, updated or removed. Flags: `--out`, `--check`, `--service`, `--namespace`, `--watch-namespace`, `--image`. |
+| `test` | Runs the tests with a readable summary. Flags: `--filter`, `--parallel`, `--coverage`. Arguments after `--` go to `go test`. |
+| `fmt` | Runs `go fix`, `golangci-lint` and `gofmt`. Flag: `--check`. |
 | `make:resource NAME` | Writes a resource, its reconciler, a factory and tests. Flags: `--group`, `--version`, `--short`, `--field`. |
 | `about` | Prints the name, the group and the controllers. |
 
