@@ -7,4 +7,4 @@ import (
 )
 
 // Schedule lists the tasks that run on a timer.
-func Schedule(ctx context.Context, s *schedule.Schedule) {}
+func Schedule(_ context.Context, _ *schedule.Schedule) {}
