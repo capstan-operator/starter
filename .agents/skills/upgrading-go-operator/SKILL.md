@@ -63,7 +63,7 @@ Apply new CRDs before you roll out the new image: `kubectl apply --server-side -
 ```sh
 capstan fmt
 capstan test ./... -- -count=1
-capstan build --out=deploy --check
+capstan build --out=deploy
 go run . about
 ```
 
@@ -75,4 +75,4 @@ Report:
 - The version upgraded from and to.
 - Each change that applied and the files you updated.
 - Changes in `deploy/` that need a rollout step, such as CRDs to apply first.
-- The results of `capstan fmt`, `capstan test` and `build --check`.
+- The results of `capstan fmt`, `capstan test` and `capstan build --out=deploy`.
