@@ -16,7 +16,7 @@ c.Mutate(postgres.PinImage)
 c.Validate(postgres.RequirePasswordSecret)
 ```
 
-For each create or update the order is: `schema.Default`, `c.Mutate`, `Rules()` and CEL, `c.Validate`, store, then the reconcile from the watch. Webhooks do not run on delete: use `.Finalize` on the controller.
+For each create or update the order is: `schema.Default`, `c.Mutate`, `Rules()` and CEL, `c.Validate`, store, then the reconcile from the watch. A webhook runs on create and update unless you choose the operations. Clean up after a delete in `.Finalize` on the controller.
 
 - Mutate handlers run in the order of their lines, and each one sees the changes of the one before. They have the signature `func(r *operator.Request, obj *v1.Postgres)`.
 - Validate handlers all run, and the user gets every error in one message. They have the signature `func(r *operator.Request, obj, old *v1.Postgres) error`. `old` is nil on create.
@@ -24,6 +24,24 @@ For each create or update the order is: `schema.Default`, `c.Mutate`, `Rules()` 
 - Put in `Rules()` everything that does not read the cluster. Use `Validate` only when it must read the cluster with `r.Exists`, `r.Get` or `r.Require`.
 - Use `Mutate` for a value that must follow a setting an admin changes, such as the image from a settings kind. `schema.Default` is fixed in the CRD by `build`.
 - A webhook that reads other kinds declares them with `.Reads[corev1.Secret]()` on the webhook.
+
+### Operations, requester and deletes
+
+```go
+c.Validate(postgres.RejectTakenName).OnCreate()
+c.Validate(postgres.RecordDeleteRequest).OnDelete()
+```
+
+- Choose the operations with `.OnCreate()`, `.OnUpdate()` and `.OnDelete()`. Combine them: `.OnCreate().OnDelete()`. With none, the handler runs on create and update, and never sees a delete.
+- `c.Mutate` takes `.OnCreate()` and `.OnUpdate()` only. `.OnDelete()` on a Mutate fails `capstan build` and the startup.
+- On delete, `obj` is nil and `old` is the object the API server will remove. Return an error to refuse the delete. A delete webhook decides whether the delete may start. Cleanup stays in `.Finalize`.
+- A handler on several operations reads `r.Operation()`: `admissionv1.Create`, `admissionv1.Update` or `admissionv1.Delete`.
+- `r.User()` is who sent the request: `Username`, `Groups`, `UID`, `Extra`. It is empty outside a webhook.
+- Record the requester with `r.Event(operator.Normal, "DeleteRequested", "%s asked to delete %s", r.User().Username, old.Name)`. The framework also writes one log line for each event. Events expire and go with the object. The cluster audit log is the long-term record.
+- `r.DryRun()` is true for `--dry-run=server`. The framework drops events and their log lines on a dry run. Guard any other record you keep with `if !r.DryRun()`.
+- The deployed webhook fails closed on the operator's own kinds: when the operator is down, deletes of those kinds are refused. A stopped `capstan dev` removes its webhook configurations, so deletes pass.
+- A namespace delete and the garbage collector call the webhook as a controller service account, such as `system:serviceaccount:kube-system:namespace-controller`. The person is only in the cluster audit log. The event then goes to the operator namespace, because a namespace that is being deleted accepts no events.
+- Test a delete with `cluster.Delete[v1.Postgres]("orders", operatortest.By("ada@acme.io", "admins"))`, then `cluster.AssertEventMessage("orders", operator.Normal, "DeleteRequested", "ada@acme.io asked")`. `cluster.AssertDeleteRejected[v1.Postgres]("orders", "still has", operatortest.By(...))` checks a refusal. `operatortest.DryRun()` sends a dry run.
 
 ## 2. Webhooks on Built-in Kinds
 
@@ -42,7 +60,7 @@ func Inject(r *operator.Request, pod *corev1.Pod) {
 
 - A webhook on a built-in kind needs a selector: `WhereLabel(key, value)` or `WhereNamespaceLabel(key, value)`. Several `Where...` calls must all match. `capstan build` fails without one.
 - Put it in its own package, such as `controllers/sidecar/`, plus one line in `controllers.go`.
-- Built-in kinds let objects through when the operator is down. Your own kinds are refused. The operator's own namespace is always left out, so it can start its own Pods.
+- Built-in kinds let objects through when the operator is down (they fail open). Your own kinds are refused. The operator's own namespace is always left out, so it can start its own Pods.
 - Use the `kube` helpers: `HasContainer`, `Container`, `HasLabel`, `HasAnnotation`, `IsDeleting`, `PodReady`, `Env`, `SetEnv`.
 - Webhooks need 2 or more replicas and port `9443`. The framework makes and renews its own certificate. No cert-manager.
 
