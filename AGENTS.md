@@ -46,5 +46,5 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 
 - `writing-operators`: Finding the installed framework docs, resources, `Rules()`, reconcile, `Result`, services and settings.
 - `testing-operators`: `operatortest`, factories, reconcile tests, cluster tests and fluent assertions.
-- `webhooks-and-versions`: `Validate` and `Mutate` webhooks, webhooks on built-in kinds, `make:version`, conversion and `migrate`.
+- `webhooks-and-versions`: `Validate` and `Mutate` webhooks, their operations (`OnCreate`, `OnUpdate`, `OnDelete`), the requester, webhooks on built-in kinds, `make:version`, conversion and `migrate`.
 - `upgrading-go-operator`: Upgrading the `github.com/capstan-operator/capstan` module and applying its upgrade notes.

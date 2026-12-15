@@ -2,7 +2,7 @@ module app
 
 go 1.27
 
-require github.com/capstan-operator/capstan v0.1.9
+require github.com/capstan-operator/capstan v0.1.10
 
 require (
 	cel.dev/expr v0.25.3 // indirect
