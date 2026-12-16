@@ -25,6 +25,7 @@ Start with `<framework>/docs/documentation.md` for the table of contents, or ope
 | Console, polling, exec, time, helpers | `console.md`, `polling.md`, `exec.md`, `time.md`, `helpers.md` |
 | Why an object is not ready | `debugging.md` |
 | Testing | `testing.md` |
+| Try an object by hand | `trying.md` |
 | Format and lint | `formatting.md` |
 | Run, deploy, upgrade | `development.md`, `deployment.md`, `upgrading.md` |
 | Generated files | `scaffold/` |
@@ -183,5 +184,5 @@ s.Call("scan-usage", usage.Scan).Cron("*/5 * * * *").WithoutOverlapping()
 - Lists: use the standard `slices` and `maps` packages first.
 - A step that can fail: a plain loop. Return `operator.Fail(err)` at the first error, or gather the errors and, when there are any, return `operator.Fail(errors.Join(errs...))`. See `reconciling.md`, "Steps that can fail".
 - A remote or paged source: an `iter.Seq2[T, error]`, read with `range`.
-- `github.com/mpyw/collect`: only when `go.mod` already requires it, and only for one-call filters and splits (`WhereInstanceOf`, `Partition`, `FilterMap`). Never add it as a dependency. No long chains.
+- Never write a manifest by hand to try a kind. Run `capstan apply <Kind> <name> --set field=value`: it checks the rules, applies the object and waits for `Ready`. Use `--save samples` for objects to commit. See `trying.md`.
 - After a change run `capstan fmt`, `capstan test` and `capstan build --out=deploy`. `capstan fmt` runs `go fix` and `golangci-lint` with the `.golangci.yml` of the project. CI runs the same checks, so fix every finding.
