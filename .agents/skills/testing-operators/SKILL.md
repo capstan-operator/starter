@@ -14,6 +14,7 @@ Read the exact helpers in the installed framework: `operatortest/` in the path p
 - Name each test as a sentence that states the behavior: `TestANewSecretHoldsA32CharacterPasswordThatDiffersEachTime`.
 - Do not write tautological tests, such as a test that repeats the code it checks.
 - Verify changes with real tests, not throwaway scripts.
+- Create objects to try by hand with `capstan apply <Kind> <name> --set field=value`, not hand-written YAML. Saved objects land in `bin/apis`. Add `--save samples` for the ones to commit. See `trying.md` in the framework docs.
 
 ## 1. Factories
 
