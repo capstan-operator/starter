@@ -66,6 +66,8 @@ Resources: []operator.Kind{
 },
 ```
 
+For a kind whose CRD another project ships, list `operator.KindOf(gv, &Kind{})` in `Requires`, not in `Resources`. It joins the scheme, so `Owns` and the RBAC work, and no CRD is written. `run` and `dev` fail at start when the cluster does not serve it.
+
 A kind that a controller names and that is missing from `Resources` fails at boot, and so does `operatortest.New`. The message shows the line to add. Nothing registers itself in `init()`.
 
 - No generated deepcopy and no `+kubebuilder:` markers. A new field needs nothing else.
@@ -138,6 +140,7 @@ func Reconcile(r *operator.Request, pg *v1.Postgres) *operator.Result {
 | Read other objects | `r.Get[T](name)`, `r.List[T](labels)`, `r.Exists[T](name)` |
 | Require an object the spec points to | `r.Require[T](name)`, missing sets `Ready` false and runs again when it appears |
 | Read across namespaces | `r.Get[T](name, operator.In(ns))` |
+| Read every namespace | `r.List[T](labels, operator.InAllNamespaces())`: `List`, `ListBy` and `ListKind` read every watched namespace, `Get` refuses it |
 | Not ready on purpose | `operator.NotReady("Reason", err)` or `operator.NotReadyf("Reason", "format %s", arg)` |
 | Unexpected failure | `operator.Fail(err)` |
 | Override `Ready` | `result.Ready("Reason", "format")` |
