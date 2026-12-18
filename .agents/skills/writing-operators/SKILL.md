@@ -87,6 +87,7 @@ func (s *PostgresSpec) Rules() schema.Rules {
 - A nested struct gets its own `Rules()`. `build` calls it wherever the type is used.
 - `schema.Deprecated("use spec.volume.size")` marks a field you are replacing. Add the new field, read both, remove the old one in the next version.
 - Optional methods on the resource: `ShortNames() []string`, `Columns() []operator.Column`, `Scope() operator.Scope` (return `operator.ClusterScoped`), `Deprecated() string`.
+- `Columns()` is the full list of printer columns after NAME. Without it, a kind with conditions shows `Ready` and `Age`. Build the usual columns with `operator.ReadyColumn()`, `operator.AgeColumn()`, `operator.ReadyReason(name)` and `operator.ReadyMessage(name)`. A `Status` column from `ReadyReason("Status")` shows the reason the reconcile wrote, so pick reasons that read well there.
 - `Spec.Replicas` and `Status.Replicas` turn on the scale subresource.
 
 ## 4. Controllers
