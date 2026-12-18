@@ -10,7 +10,7 @@ FROM gcr.io/distroless/static:nonroot
 
 COPY --from=build /out/operator /operator
 
-ENV OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+# ENV OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
 
 USER nonroot:nonroot
 ENTRYPOINT ["/operator", "run"]
