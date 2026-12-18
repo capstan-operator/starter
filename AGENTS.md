@@ -4,8 +4,8 @@ This is a Kubernetes operator written with [Capstan](https://capstan-operator.gi
 
 ## Project Layout
 
-- `bootstrap/app.go`: `bootstrap.Options()`, the whole operator as data: name, group, services, controllers, commands, schedule.
-- `api/<version>/`: resource types, `Rules()`, `groupversion.go`, conversions. Written by `make:resource`, `make:settings` and `make:version`.
+- `bootstrap/app.go`: `bootstrap.Options()`, the whole operator as data: name, group, resources, conversions, services, controllers, commands, schedule. `make:resource` adds each kind to `Resources`, and `make:version` adds each conversion to `Conversions`.
+- `api/<version>/`: resource types, `Rules()`, `groupversion.go`, conversion functions. Written by `make:resource`, `make:settings` and `make:version`.
 - `controllers/controllers.go`: the list of controllers and webhooks. `controllers/<kind>/`: the reconcile, its webhooks and the objects it builds.
 - `services/`: `Services`, built in `services.New` and read with `services.From(ctx)`.
 - `commands/`: console commands (`commands.All`) and the schedule.

@@ -39,7 +39,7 @@ KUBECONFIG=bin/kubeconfig capstan dev
 ## Layout
 
 ```
-bootstrap/    Options(): the whole operator as data
+bootstrap/    Options(): the whole operator as data, with its resources and conversions
 controllers/  Controllers(c, cfg) and one folder per resource
 services/     Services, New(env, app), From(ctx)
 commands/     your own console commands and Schedule
