@@ -40,10 +40,10 @@ KUBECONFIG=bin/kubeconfig capstan dev
 
 ```
 bootstrap/    Options(): the whole operator as data, with its resources and conversions
-controllers/  Controllers(c, cfg) and one folder per resource
+controllers/  All(c, cfg) and one folder per resource
 services/     Services, New(env, app), From(ctx)
 commands/     your own console commands and Schedule
 tests/        tests.New(t) and the feature tests
 ```
 
-Add a controller to `controllers.Controllers` and a command to `commands.All`. `make:resource` adds the controller line for you.
+Add a controller to `controllers.All` and a command to `commands.All`. `make:resource` adds the controller line for you.
