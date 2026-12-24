@@ -35,6 +35,12 @@ jobs:
       - name: Test
         run: go test ./...
 
+      - name: Install capstan
+        run: go install github.com/capstan-operator/capstan/cmd/capstan@$(go list -m -f '{{.Version}}' github.com/capstan-operator/capstan)
+
+      - name: Vet handlers
+        run: capstan vet ./...
+
   lint:
     runs-on: ubuntu-latest
     steps:
