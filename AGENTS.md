@@ -27,7 +27,8 @@ This is a Kubernetes operator written with [Capstan](https://capstan-operator.gi
 - Find out why an object is not ready: run `capstan explain <kind>/<name>` first, before you read logs or code. It prints what the last reconcile read, applied and pruned, how `Ready` was computed, the errors and the next requeue. Use `-n <namespace>`, or `-o json` for the raw trace. Under `capstan dev` it asks the local operator. Otherwise it port-forwards to the leader pod.
 - Use `go run . <command>` when the `capstan` CLI is not installed.
 - Fix and format Go: `capstan fmt`. It runs `go fix ./...`, `golangci-lint run --fix`, `golangci-lint fmt` and `golangci-lint run`, and lists the findings left. It follows `.golangci.yml`, whose default linters include `go vet`. `capstan fmt --check` writes nothing and exits 1 when anything would change. Without `golangci-lint` on `PATH` it runs only `go fix` and `gofmt`: then also run `go vet ./...`.
-- CI runs `go mod tidy -diff`, `gofmt -l`, `go vet ./...`, `go test ./...`, `go fix -diff ./...` and `golangci-lint` v2.16.0. Run `capstan fmt` and `capstan test` before you push.
+- Check handler rules: `capstan vet`. It reports a client write, a clock read, a `go` statement or a Secret value in a message, inside a handler. It exits 1 on a finding.
+- CI runs `go mod tidy -diff`, `gofmt -l`, `go vet ./...`, `go test ./...`, `go fix -diff ./...` and `golangci-lint` v2.16.0. Run `capstan fmt`, `capstan vet` and `capstan test` before you push.
 
 ## Conventions
 
