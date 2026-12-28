@@ -24,6 +24,16 @@ KUBECONFIG=bin/kubeconfig capstan dev
 
 `make:resource` writes the API type, a reconciler, a factory and two tests. The reconciler copies `spec.greet` into `status.message`. Change `Reconcile` in `controllers/greeting`, run the tests, then try it on a cluster.
 
+## Develop
+
+Install [mise](https://mise.jdx.dev/), then run:
+
+```sh
+mise install
+```
+
+This installs Go, golangci-lint and pre-commit, and sets up the git hooks. Commits run the format, vet, tidy and lint checks. Pushes run the tests.
+
 ## Commands
 
 | Command | What it does |
